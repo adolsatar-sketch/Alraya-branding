@@ -25,6 +25,7 @@ TOOLS = os.path.dirname(__file__)
 FONTS = os.path.join(TOOLS, "fonts")
 OUT = os.path.join(ROOT, "tasanud")
 PH = "../assets/photos/"
+ARTIFACT = False        # True while building the private-page variant (preview/artifact/)
 
 # the families are named after their role (the files are subsets, so they do
 # not carry the typefaces' reserved names)
@@ -537,6 +538,11 @@ def sec_rules():
             ("symbol", "الرمز", "صورة الحساب والخوذة والأيقونات"), ("descriptor", "مع الوصف", "حين يُذكر النشاط"), ("seal", "الختم", "للوثائق والمخططات")]
     vg = "".join(f'<figure class="fx" style="--dl:{i * .04:.2f}s"><div class="pn">{use(k, "s-mono" if k == "seal" else "s-full")}</div><figcaption><b>{a}</b>{b}</figcaption></figure>' for i, (k, a, b) in enumerate(vers))
     base = "logos/alraya-tasanud"
+    dl = (f'<p class="dl fx" data-r>ملفات SVG: <a href="{base}-symbol-pal-a.svg" download>الرمز</a> · <a href="{base}-stacked-pal-a.svg" download>الرئيسي</a> · <a href="{base}-horizontal-pal-a.svg" download>الأفقي</a> · '
+          f'<a href="{base}-ar-pal-a.svg" download>عربي</a> · <a href="{base}-en-pal-a.svg" download>إنكليزي</a> · <a href="{base}-seal-black.svg" download>الختم</a> · <a href="{base}-small-black.svg" download>الأحجام الصغيرة</a> · '
+          f'<a href="{base}-stacked-black.svg" download>أسود</a> · <a href="{base}-stacked-white.svg" download>أبيض</a></p>')
+    if ARTIFACT:
+        dl = '<p class="dl fx" data-r>ملفات SVG لكل النسخ والألوان موجودة في مجلد المشروع <bdi dir="ltr">tasanud/logos</bdi>.</p>'
     return f'''<section class="sec rules" id="rules" data-nav="قواعد الاستخدام"><div class="wrap">
   <div data-r><p class="num fx">05</p><h2 class="fx">قواعد استخدام الشعار</h2>
   <p class="lead fx" style="--dl:.05s">سبع نسخ من رسم واحد، لكل واحدة موضعها.</p></div>
@@ -552,7 +558,7 @@ def sec_rules():
   </div>
   <h3 class="h3" data-r><span class="fx">ما لا يُفعل</span></h3>
   <div class="dns" data-r>{donts}</div>
-  <p class="dl fx" data-r>ملفات SVG: <a href="{base}-symbol-pal-a.svg" download>الرمز</a> · <a href="{base}-stacked-pal-a.svg" download>الرئيسي</a> · <a href="{base}-horizontal-pal-a.svg" download>الأفقي</a> · <a href="{base}-ar-pal-a.svg" download>عربي</a> · <a href="{base}-en-pal-a.svg" download>إنكليزي</a> · <a href="{base}-seal-black.svg" download>الختم</a> · <a href="{base}-small-black.svg" download>الأحجام الصغيرة</a> · <a href="{base}-stacked-black.svg" download>أسود</a> · <a href="{base}-stacked-white.svg" download>أبيض</a></p>
+  {dl}
 </div></section>'''
 
 
@@ -651,8 +657,13 @@ def sec_final():
 
 
 def closing():
-    others = "".join(f'<a href="../index.html#d{n}"><img src="../logos/{slug}/svg/alraya-{n}-symbol-pal-a.svg" alt="{name}" loading="lazy"><span>{name}</span></a>'
-                     for n, slug, name in (("01", "01-the-tie", "الرباط"), ("02", "02-balance", "الاتزان"), ("03", "03-round-city", "المدوّرة"), ("04", "04-the-mat", "الحصيرة")))
+    four = (("01", "01-the-tie", "الرباط"), ("02", "02-balance", "الاتزان"), ("03", "03-round-city", "المدوّرة"), ("04", "04-the-mat", "الحصيرة"))
+    if ARTIFACT:
+        others = "".join(f'<span class="o"><img src="others/{n}.svg" alt="{name}" loading="lazy"><span>{name}</span></span>' for n, slug, name in four)
+        back = '<p class="fx back" style="--dl:.15s">كلها باقية في العرض الكامل للهوية، كما عُرضت.</p>'
+    else:
+        others = "".join(f'<a href="../index.html#d{n}"><img src="../logos/{slug}/svg/alraya-{n}-symbol-pal-a.svg" alt="{name}" loading="lazy"><span>{name}</span></a>' for n, slug, name in four)
+        back = '<p class="fx back" style="--dl:.15s"><a href="../index.html">العرض الكامل</a> · <a href="../index.html#previous">كل الاتجاهات السابقة</a></p>'
     return f'''<section class="close" id="close"><div class="wrap" data-r>
   <p class="fx">هذا اتجاه قيد التطوير والمراجعة، وليس هوية نهائية معتمدة.</p>
   <p class="fx sm" style="--dl:.1s">بعد المراجعة تُثبَّت لوحة الألوان، وتُجرَّب الطباعة، ويُكتب دليل الاستخدام الكامل.</p>
@@ -661,7 +672,7 @@ def closing():
   <p class="eyebrow fx">للمراجعة فقط</p><h2 class="fx h2s">الاتجاهات السابقة</h2>
   <p class="sub fx" style="--dl:.05s">الاتجاهات الأربعة الأخرى من الجولة نفسها، وكل ما عُرض قبلها، محفوظة كما هي في العرض الكامل.</p>
   <div class="oth fx" style="--dl:.1s">{others}</div>
-  <p class="fx back" style="--dl:.15s"><a href="../index.html">العرض الكامل</a> · <a href="../index.html#previous">كل الاتجاهات السابقة</a></p>
+  {back}
 </div></section>'''
 
 
@@ -750,5 +761,50 @@ def build(preview=False):
         print(f"preview/alraya-tasanud-preview.html {len(one) / 1024 / 1024:.1f} MB (self-contained)")
 
 
+ART_CSS = """
+/* private-page variant: complete at rest, content-sized opener, safe areas */
+html{direction:rtl}
+.wrap,.hero-in{padding-left:max(var(--g),env(safe-area-inset-left,0px));padding-right:max(var(--g),env(safe-area-inset-right,0px))}
+.hero{min-height:0;padding-block:64px 60px}
+.hero-cue{display:none}
+.js .hero .hero-k,.js .hero h1,.js .hero .hero-s{opacity:1;transform:none;transition:none}
+.js [data-r] .fx,.js [data-r].fx{opacity:1;transform:none;transition:none}
+.js [data-r].in .fx,.js [data-r].in.fx{animation:rise .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--dl,0s)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.js [data-r] .cons .ch{stroke-dashoffset:0}
+.js [data-r] .cons .cl,.js [data-r] .cons .ct,.js [data-r] .cons .dm{opacity:1}
+.js [data-r] .cons .cm{opacity:.14}
+.tb{height:calc(52px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);padding-left:max(var(--g),env(safe-area-inset-left,0px));padding-right:max(var(--g),env(safe-area-inset-right,0px))}
+.oth .o{background:#fff;border:1px solid var(--line);border-radius:6px;padding:18px 14px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:14px;color:var(--ink)}
+"""
+
+
+def build_artifact():
+    """The same page in the shape a private claude.ai page needs: content only (the host adds the
+    document skeleton), photographs published beside it, no download or cross-page links."""
+    global PH, ARTIFACT
+    PH, ARTIFACT = "photos/", True
+    LK.update(I.lockups())
+    BLK.clear()
+    spr = sprite()
+    body = "".join([nav(), "<main>", hero(), sec_idea(), sec_drawing(), sec_colors(), sec_type(), sec_rules(), sec_patterns(), sec_apps(), sec_final(), closing(), "</main>", footer()])
+    sprite_svg = f'<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>{spr}</defs></svg>'
+    css = pal_css() + open(os.path.join(TOOLS, "site9.css"), encoding="utf-8").read() + ART_CSS
+    js = "document.documentElement.lang='ar';document.documentElement.dir='rtl';" + open(os.path.join(TOOLS, "site9.js"), encoding="utf-8").read()
+    visible = re.sub(r"<[^>]+>", " ", body) + "ALRAYA·—–«»،؛؟0123456789px/×±%:.()@°SVG|✓تم النسخ مطبّقة طبّق على الصفحة كلها"
+    page = ('<title>اتجاه التساند</title><meta name="claude:viewport-fit-sides" content="cover">'
+            f'<style>{font_css(set(visible))}{css}</style>{sprite_svg}{body}<script>{js}</script>')
+    out = os.path.join(ROOT, "preview", "artifact")
+    os.makedirs(out, exist_ok=True)
+    open(os.path.join(out, "tasanud.html"), "w", encoding="utf-8").write(page)
+    photos = sorted(set(re.findall(r'href="photos/([^"]+)"', page)))
+    PH, ARTIFACT = "../assets/photos/", False
+    print(f"preview/artifact/tasanud.html {len(page) / 1024:.0f} KB · {len(photos)} photos beside it")
+    return photos
+
+
 if __name__ == "__main__":
-    build("--preview" in sys.argv)
+    if "--artifact" in sys.argv:
+        print(" ".join(build_artifact()))
+    else:
+        build("--preview" in sys.argv)
