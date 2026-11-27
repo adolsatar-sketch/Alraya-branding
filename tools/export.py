@@ -1,96 +1,90 @@
-"""Exports every logo version as SVG (editable), PDF (vector) and PNG.
+"""Exports every logo version of the five v8 directions as SVG (editable),
+PDF (vector) and PNG.
 
     python3 tools/export.py
+
+(The five earlier directions in v7/logos were exported from identity6.py.)
 """
 import os, sys, json
 sys.path.insert(0, os.path.dirname(__file__))
 import cairosvg
 from vec import d, bounds
-import identity6 as I
+import identity8 as I
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "logos")
-DIRS = [("01", "01-steel-joint", "العقدة الفولاذية"), ("02", "02-frame", "الإطار"), ("03", "03-upright", "القائم"),
-        ("04", "04-portal", "البوابة"), ("05", "05-survey-point", "نقطة القياس")]
-SCHEMES = {
-    "full": {"p": "#262E5D", "a": "#7D161A", "h": "#262E5D"},
-    "mono": {"p": "#262E5D", "a": "#262E5D", "h": "#262E5D"},
-    "black": {"p": "#000000", "a": "#000000", "h": "#000000"},
-    "white": {"p": "#FFFFFF", "a": "#FFFFFF", "h": "#FFFFFF"},
-    "on-indigo": {"p": "#FFFFFF", "a": "#D7A3A5", "h": "#FFFFFF"},
-    "production": {"p": "#000000", "a": "#000000", "h": "#000000"},
-}
-ROLE_NAME = {"p": "primary", "a": "accent", "h": "drawn-line"}
-PNG_SCHEMES = ("full", "black", "white", "on-indigo")
+KINDS = ("symbol", "stacked", "ar", "en", "horizontal", "descriptor", "seal", "word")
+SCHEMES = {}
+for k, p in I.PAL.items():
+    SCHEMES[f"pal-{k}"] = {"p": p["p"], "a": p["a"]}
+    SCHEMES[f"pal-{k}-on-dark"] = {"p": "#FFFFFF", "a": p["ad"]}
+SCHEMES["black"] = {"p": "#000000", "a": "#000000"}
+SCHEMES["white"] = {"p": "#FFFFFF", "a": "#FFFFFF"}
+ROLE_NAME = {"p": "primary", "a": "accent"}
+PNG_SCHEMES = ("pal-a", "pal-a-on-dark", "black", "white")
 
 
-def svg_doc(layers, colors, title, pad=0.0):
+def svg_doc(layers, colors, title):
     x0, y0, x1, y1 = bounds(*[p for p, _ in layers])
     w, h = x1 - x0, y1 - y0
-    p = max(w, h) * pad
     groups = {}
     for path, role in layers:
         groups.setdefault(role, []).append(path)
     body = ""
-    for role in ("p", "h", "a"):
+    for role in ("p", "a"):
         if role in groups:
             ps = "".join(f'<path fill="{colors[role]}" d="{d(q, 1)}"/>' for q in groups[role])
             body += f'<g id="{ROLE_NAME[role]}">{ps}</g>'
-    vb = f"{x0 - p:.1f} {y0 - p:.1f} {w + 2 * p:.1f} {h + 2 * p:.1f}"
-    return (f'<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}" '
-            f'width="{w + 2 * p:.0f}" height="{h + 2 * p:.0f}"><title>{title}</title>{body}</svg>\n'), w, h
+    return (f'<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x0:.1f} {y0:.1f} {w:.1f} {h:.1f}" '
+            f'width="{w:.0f}" height="{h:.0f}"><title>{title}</title>{body}</svg>\n'), w, h
 
 
 def main():
-    manifest = {}
-    count = 0
-    for n, slug, name in DIRS:
+    manifest, count = {}, 0
+    for n in ("01", "02", "03", "04", "05"):
+        slug, name = I.SLUGS[n], I.NAMES[n]
         base = os.path.join(OUT, slug)
         for sub in ("svg", "pdf", "png"):
             os.makedirs(os.path.join(base, sub), exist_ok=True)
         lk = I.lockups(n)
         manifest[n] = {"slug": slug, "name": name, "files": []}
-        for kind, layers in lk.items():
+        for kind in KINDS:
             for sch, colors in SCHEMES.items():
-                use = layers
-                if sch == "production" and False:
-                    if n == "02":
-                        # the drawn hairline cannot be embroidered or engraved:
-                        # production uses the fully built letters
-                        if kind == "symbol":
-                            use = I.lheight(I.d02_symbol_solid(), I.lsize(layers)[1])
-                        elif kind in ("primary_ar",):
-                            use = I.lheight(I.d02_solid(), I.lsize(layers)[1])
-                        else:
-                            continue
                 fn = f"alraya-{n}-{kind}-{sch}"
-                doc, w, h = svg_doc(use, colors, f"ALRAYA {n} {kind} {sch}")
+                doc, w, h = svg_doc(lk[kind], colors, f"ALRAYA {n} {kind} {sch}")
                 open(os.path.join(base, "svg", fn + ".svg"), "w").write(doc)
                 cairosvg.svg2pdf(bytestring=doc.encode(), write_to=os.path.join(base, "pdf", fn + ".pdf"))
-                if sch in PNG_SCHEMES:
-                    W = 2400
+                if sch in PNG_SCHEMES and kind != "word":
                     cairosvg.svg2png(bytestring=doc.encode(), write_to=os.path.join(base, "png", fn + ".png"),
-                                     output_width=W, output_height=int(W * h / w) if w >= h else None)
+                                     output_width=2000 if w >= h else None, output_height=None if w >= h else 2000)
                 manifest[n]["files"].append(fn)
                 count += 1
     json.dump(manifest, open(os.path.join(OUT, "manifest.json"), "w"), ensure_ascii=False, indent=1)
-    readme = ["# ملفات الشعارات", "",
-              "لكل اتجاه مجلد فيه ثلاث صيغ: `svg` (قابل للتحرير في Illustrator)، `pdf` (Vector)، و`png` (شفاف، عرض 2400px).", "",
-              "## التكوينات",
-              "- `symbol`: الرمز المختصر.",
-              "- `horizontal`: التكوين الأفقي.",
-              "- `stacked`: التكوين العمودي.",
-              "- `descriptor`: الأفقي مع وصف النشاط بالعربية والإنكليزية.",
-              "- `word`: كلمة «الراية» وحدها.", "",
-              "## النسخ اللونية",
-              "- `full`: النيلي والماروني.",
-              "- `mono`: لون واحد (نيلي).",
-              "- `black` / `white`.",
-              "- `on-indigo`: للخلفية النيلية.",
-              "- `production`: لون واحد للحفر والتطريز والختم البارز.", "",
-              "كل ملف SVG مقسّم إلى طبقات: `primary` و`accent`."]
-    open(os.path.join(OUT, "README.md"), "w").write("\n".join(readme))
-    print(count, "versions x (svg+pdf) + png")
+    pal = "\n".join(f"- `pal-{k}`: {p['name']} — أساسي {p['p']}، مكمّل {p['a']}، أرضية {p['bg']}، المكمّل على الداكن {p['ad']}." for k, p in I.PAL.items())
+    readme = f"""# ملفات الشعارات — الاتجاهات الخمسة الجديدة
+
+لكل اتجاه مجلد فيه ثلاث صيغ: `svg` (قابل للتحرير)، `pdf` (Vector)، و`png` (شفاف، 2000px).
+هذه مقترحات للاختيار وليست هوية معتمدة.
+
+## التكوينات
+- `symbol`: الرمز وحده.
+- `stacked`: الرمز فوق «الراية» وALRAYA.
+- `ar`: الرمز مع «الراية» فقط.
+- `en`: الرمز مع ALRAYA فقط.
+- `horizontal`: التكوين الأفقي.
+- `descriptor`: الأفقي مع وصف النشاط بالعربية والإنكليزية.
+- `seal`: الختم الدائري.
+- `word`: كلمة «الراية» وحدها.
+
+## الألوان
+{pal}
+- `pal-*-on-dark`: للخلفية الداكنة (أبيض + المكمّل الفاتح).
+- `black` / `white`: لون واحد.
+
+كل ملف SVG مقسّم إلى طبقتين: `primary` و`accent`.
+"""
+    open(os.path.join(OUT, "README.md"), "w").write(readme)
+    print(count, "versions (svg + pdf), png for", PNG_SCHEMES)
 
 
 if __name__ == "__main__":
