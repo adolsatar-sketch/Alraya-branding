@@ -240,6 +240,8 @@ def direction(i, x):
     shots = "".join(photo(n, ph, f"{n}{ph['key']}") for ph in PHOTOS)
     base = f"logos/{I.SLUGS[n]}/svg/alraya-{n}"
     sizes = "".join(f'<span style="--s:{s}px">{use(n, "symbol")}<i dir="ltr">{s}</i></span>' for s in (16, 24, 32, 48))
+    dev = ('<a class="dev" href="tasanud/" data-r><span class="fx"><b>هذا الاتجاه قيد التطوير</b>'
+           'صفحة كاملة: الرسم المصقول، الألوان، الخطوط، القواعد، الأنماط، والبوستات.<i>افتح صفحة التساند</i></span></a>') if n == "05" else ""
     return f'''<section class="dir" id="d{n}" data-nav="{n} · {x["name"]}">
   <div class="stage" data-r>
     <p class="st-n fx" dir="ltr">{n}<i> / 05</i></p>
@@ -264,6 +266,7 @@ def direction(i, x):
       <p>بالمقاس الفعلي على الشاشة. أصغر مقاس بقي واضحاً في الاختبار: <bdi dir="ltr">{x["min"]}px</bdi></p>
     </div>
     <div class="shots" data-r>{shots}</div>
+    {dev}
     <p class="dl" data-r><span class="fx">ملفات SVG: <a href="{base}-symbol-pal-a.svg" download>الرمز</a> · <a href="{base}-stacked-pal-a.svg" download>مع الاسم</a> · <a href="{base}-horizontal-pal-a.svg" download>أفقي</a> · <a href="{base}-seal-black.svg" download>الختم</a> · <a href="{base}-stacked-black.svg" download>لون واحد</a></span></p>
   </div>
 </section>'''

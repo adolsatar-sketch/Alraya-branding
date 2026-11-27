@@ -21,3 +21,19 @@
 | soc-crane.jpg | Danist Soh | https://images.unsplash.com/photo-1429497419816-9ca5cfb4571a |
 
 صور `soc-*` تُستخدم في نماذج منشورات السوشيال ميديا كصور توضيحية، وليست مشاريع للشركة.
+
+## صور صفحة «التساند» (`t-*`)
+
+| الملف | المصوّر | المصدر |
+|---|---|---|
+| t-project.jpg | Paul Menz | https://images.unsplash.com/photo-1614595737476-42487331b8a1 |
+| t-phase.jpg | Tolu Olubode | https://images.unsplash.com/photo-1508450859948-4e04fabaa4ea |
+| t-plan.jpg | Marina Zvada | https://images.unsplash.com/photo-1762146828422-50a8bd416d3c |
+| t-detail.jpg | Ricardo Gomez Angel | https://images.unsplash.com/photo-1496236436299-cde70e3587cf |
+| t-site.jpg | Etienne Girardet | https://images.unsplash.com/photo-1504307651254-35680f356dfd |
+| t-glass.jpg | Kenrick Baksh | https://images.unsplash.com/photo-1621831337128-35676ca30868 |
+| t-story-a.jpg | Jerry Chen | https://images.unsplash.com/photo-1759044814269-f7ba07c97b5a |
+| t-story-b.jpg | Jacek Dylag | https://images.unsplash.com/photo-1527335988388-b40ee248d80c |
+| t-style-site.jpg | Toni Reed | https://images.unsplash.com/photo-1768677903496-becc4be07258 |
+| t-style-material.jpg | Marina Reizberg | https://images.unsplash.com/photo-1565371557106-c2abcc6fb36a |
+| t-style-detail.jpg | Sven Mieke | https://images.unsplash.com/photo-1542621334-a254cf47733d |

@@ -116,6 +116,10 @@ figcaption{font-size:14px;color:var(--mute)}
 .dl{margin-top:22px;font-size:14px;color:var(--mute)}
 .dl a{color:var(--c1);font-weight:600}
 
+.dev{display:block;margin-top:22px;text-decoration:none;background:var(--c1);color:rgba(255,255,255,.86);border-radius:8px;padding:22px 26px;font-size:15.5px;line-height:1.8;transition:background-color .5s ease}
+.dev b{display:block;color:#fff;font-size:21px}
+.dev i{display:inline-block;font-style:normal;margin-top:10px;border:1px solid var(--c2d);color:var(--c2d);border-radius:999px;padding:2px 14px;font-size:14px}
+.dev:focus-visible{outline:2px solid var(--c2);outline-offset:3px}
 /* ---------- colours */
 .pal{background:#fff;border-top:1px solid var(--line)}
 .pc-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:28px}
