@@ -535,18 +535,29 @@ def sec_rules():
                     f'<path d="{MARK_D}" fill="url(#dg)"/>', "بلا تدرّج ولا لمعة ولا ظل"))
     vers = [("stacked", "الرئيسي", "للواجهات واللوحات وأول ظهور"), ("horizontal", "الأفقي", "للأوراق والسيارات والمساحات العريضة"),
             ("ar", "عربي", "حين يكفي الاسم العربي"), ("en", "إنكليزي", "للمراسلات والجهات الأجنبية"),
-            ("symbol", "الرمز", "صورة الحساب والخوذة والأيقونات"), ("descriptor", "مع الوصف", "حين يُذكر النشاط"), ("seal", "الختم", "للوثائق والمخططات")]
-    vg = "".join(f'<figure class="fx" style="--dl:{i * .04:.2f}s"><div class="pn">{use(k, "s-mono" if k == "seal" else "s-full")}</div><figcaption><b>{a}</b>{b}</figcaption></figure>' for i, (k, a, b) in enumerate(vers))
-    base = "logos/alraya-tasanud"
-    dl = (f'<p class="dl fx" data-r>ملفات SVG: <a href="{base}-symbol-pal-a.svg" download>الرمز</a> · <a href="{base}-stacked-pal-a.svg" download>الرئيسي</a> · <a href="{base}-horizontal-pal-a.svg" download>الأفقي</a> · '
-          f'<a href="{base}-ar-pal-a.svg" download>عربي</a> · <a href="{base}-en-pal-a.svg" download>إنكليزي</a> · <a href="{base}-seal-black.svg" download>الختم</a> · <a href="{base}-small-black.svg" download>الأحجام الصغيرة</a> · '
-          f'<a href="{base}-stacked-black.svg" download>أسود</a> · <a href="{base}-stacked-white.svg" download>أبيض</a></p>')
+            ("symbol", "الرمز", "صورة الحساب والخوذة والأيقونات"), ("descriptor", "مع الوصف", "حين يُذكر النشاط"), ("seal", "الختم", "للوثائق والمخططات"),
+            ("wordmark", "الاسم", "حين يكون الرمز حاضراً بجواره"), ("small", "الأحجام الصغيرة", "تحت 24 بكسل وفي الأختام الصغيرة")]
+
+    def buttons(k, name):
+        if ARTIFACT:
+            return ""
+        p, v = "logos/png/", f"logos/alraya-tasanud-{k}"
+        return (f'<div class="dlb" role="group" aria-label="تحميل {name}">'
+                f'<a class="b1" href="{p}{png_name(k, "pal-a")}" download aria-label="تحميل {name} PNG ملوّن بخلفية شفافة">PNG ملوّن</a>'
+                f'<a href="{p}{png_name(k, "black")}" download aria-label="تحميل {name} PNG أسود">أسود</a>'
+                f'<a href="{p}{png_name(k, "white")}" download aria-label="تحميل {name} PNG أبيض">أبيض</a>'
+                f'<a href="{p}{png_name(k, "pal-a-on-dark")}" download aria-label="تحميل {name} PNG للخلفية الداكنة">للداكن</a>'
+                f'<a class="b2" href="{v}-pal-a.svg" download aria-label="تحميل {name} SVG" dir="ltr">SVG</a></div>')
+    vg = "".join(f'<figure class="fx" style="--dl:{i * .04:.2f}s"><div class="pn">{use(k, "s-mono" if k == "seal" else "s-full")}</div><figcaption><b>{a}</b>{b}</figcaption>{buttons(k, a)}</figure>'
+                 for i, (k, a, b) in enumerate(vers))
+    dl = '<p class="dl fx" data-r>أزرار PNG تحمّل الشعار بخلفية شفافة، بعرض أو ارتفاع 3000 بكسل، ومع هامش فارغ حوله. «أبيض» و«للداكن» للخلفيات الداكنة. ملف SVG للتعديل والطباعة.</p>'
     if ARTIFACT:
-        dl = '<p class="dl fx" data-r>ملفات SVG لكل النسخ والألوان موجودة في مجلد المشروع <bdi dir="ltr">tasanud/logos</bdi>.</p>'
+        dl = '<p class="dl fx" data-r>ملفات PNG وSVG لكل النسخ والألوان موجودة في مجلد المشروع <bdi dir="ltr">tasanud/logos</bdi>.</p>'
     return f'''<section class="sec rules" id="rules" data-nav="قواعد الاستخدام"><div class="wrap">
   <div data-r><p class="num fx">05</p><h2 class="fx">قواعد استخدام الشعار</h2>
-  <p class="lead fx" style="--dl:.05s">سبع نسخ من رسم واحد، لكل واحدة موضعها.</p></div>
-  <div class="vers" data-r>{vg}</div>
+  <p class="lead fx" style="--dl:.05s">نسخ الشعار من رسم واحد. لكل واحدة موضعها، وتحتها أزرار تحميلها.</p></div>
+  <div class="vers" id="download" data-r>{vg}</div>
+  {dl}
   <div class="two rl" data-r>
     <div class="fx">{clear}</div>
     <ul class="chg">
@@ -558,7 +569,6 @@ def sec_rules():
   </div>
   <h3 class="h3" data-r><span class="fx">ما لا يُفعل</span></h3>
   <div class="dns" data-r>{donts}</div>
-  {dl}
 </div></section>'''
 
 
@@ -700,9 +710,21 @@ def pal_css():
 
 
 # ------------------------------------------------------------------ logo files
+PNG_COLOR = {"pal-a": "color", "black": "black", "white": "white", "pal-a-on-dark": "for-dark"}
+PNG_KINDS = ("stacked", "horizontal", "ar", "en", "symbol", "descriptor", "seal", "wordmark", "small")
+
+
+def png_name(kind, scheme):
+    return f"alraya-tasanud-{kind}-{PNG_COLOR[scheme]}.png"
+
+
 def export():
+    """SVG for every version and colour; PDF and PNG for the main ones; and, in logos/png/, a transparent
+    PNG of every version (3000 px, with a clear margin of 8%) for download. PDF and PNG files are only
+    rewritten when the drawing itself changed, so a rebuild leaves the repository clean."""
     out = os.path.join(OUT, "logos")
-    os.makedirs(out, exist_ok=True)
+    png = os.path.join(out, "png")
+    os.makedirs(png, exist_ok=True)
     sch = {"black": {"p": "#000000", "a": "#000000"}, "white": {"p": "#FFFFFF", "a": "#FFFFFF"}}
     for k, p in I.PAL.items():
         sch[f"pal-{k}"] = {"p": p["p"], "a": p["a"]}
@@ -718,11 +740,20 @@ def export():
             body = "".join(f'<g id="{"primary" if r == "p" else "accent"}">' + "".join(f'<path fill="{cols[r]}" d="{pd(q, 1)}"/>' for q in groups[r]) + "</g>" for r in ("p", "a") if r in groups)
             doc = (f'<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.1f} {h:.1f}" width="{w:.0f}" height="{h:.0f}">'
                    f'<title>ALRAYA — Tasanud — {kind} — {s}</title>{body}</svg>\n')
-            fn = f"alraya-tasanud-{kind.replace('_', '-')}-{s}"
-            open(os.path.join(out, fn + ".svg"), "w").write(doc)
-            if s in ("pal-a", "black", "white", "pal-a-on-dark") and kind in ("symbol", "small", "stacked", "horizontal", "seal"):
-                cairosvg.svg2pdf(bytestring=doc.encode(), write_to=os.path.join(out, fn + ".pdf"))
-                cairosvg.svg2png(bytestring=doc.encode(), write_to=os.path.join(out, fn + ".png"), output_width=2000 if w >= h else None, output_height=None if w >= h else 2000)
+            fn = os.path.join(out, f"alraya-tasanud-{kind.replace('_', '-')}-{s}")
+            same = os.path.exists(fn + ".svg") and open(fn + ".svg").read() == doc
+            if not same:
+                open(fn + ".svg", "w").write(doc)
+            if s in PNG_COLOR and kind in ("symbol", "small", "stacked", "horizontal", "seal") and not (same and os.path.exists(fn + ".pdf") and os.path.exists(fn + ".png")):
+                cairosvg.svg2pdf(bytestring=doc.encode(), write_to=fn + ".pdf")
+                cairosvg.svg2png(bytestring=doc.encode(), write_to=fn + ".png", output_width=2000 if w >= h else None, output_height=None if w >= h else 2000)
+            if s in PNG_COLOR and kind in PNG_KINDS:
+                dst = os.path.join(png, png_name(kind, s))
+                if not (same and os.path.exists(dst)):
+                    pad = 0.08 * max(w, h)
+                    W, H2 = w + 2 * pad, h + 2 * pad
+                    padded = doc.replace(f'viewBox="0 0 {w:.1f} {h:.1f}" width="{w:.0f}" height="{h:.0f}"', f'viewBox="{-pad:.1f} {-pad:.1f} {W:.1f} {H2:.1f}"')
+                    cairosvg.svg2png(bytestring=padded.encode(), write_to=dst, output_width=3000 if W >= H2 else round(3000 * W / H2), output_height=3000 if H2 > W else round(3000 * H2 / W))
             n += 1
     return n
 
