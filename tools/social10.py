@@ -33,6 +33,7 @@ OUT = os.path.join(ROOT, "preview", "instagram")
 SRC = os.path.join(OUT, "_src")
 
 P = I.PAL["b"]
+OLIVE = "#5A5F37"      # olive variant asked by the client: white mark on olive (white on it: 6.7:1)
 HANDLE = "alrayarealestate.iq"
 CONTACT = {      # given by the client; an empty line is left out
     "phone": "07836637174",
@@ -150,19 +151,25 @@ THREE = ["الاستشارة الهندسية", "التنفيذ", "صاحب ال
 
 
 # ------------------------------------------------------------------ profile + highlight covers
-def profile():
-    return frame("pp", "01-profile-picture.png", f'<div class="pp">{mark(P["ad"])}</div>', "q", True)
+def profile(fg=P["ad"], out="01-profile-picture.png", fid="pp", extra=""):
+    return frame(fid, out, f'<div class="pp">{mark(fg)}</div>', "q", True, extra)
 
 
-def covers():
-    who = mark(P["ad"])
-    svc = f'<svg viewBox="-20 -40 1040 1080" aria-hidden="true">{blocks_exploded([P["ad"]] * 3, 52)}</svg>'
-    con = (f'<svg viewBox="40 -30 920 1060" aria-hidden="true"><path fill="none" stroke="{P["ad"]}" stroke-width="30" stroke-linejoin="miter" d="{MARK}"/>'
-           f'<polygon points="413.4,350 413.4,650 673.2,500" fill="{P["ad"]}"/></svg>')
+def covers(fg=P["ad"], folder="02-highlight-covers", uid="hc", extra=""):
+    who = mark(fg)
+    svc = f'<svg viewBox="-20 -40 1040 1080" aria-hidden="true">{blocks_exploded([fg] * 3, 52)}</svg>'
+    con = (f'<svg viewBox="40 -30 920 1060" aria-hidden="true"><path fill="none" stroke="{fg}" stroke-width="30" stroke-linejoin="miter" d="{MARK}"/>'
+           f'<polygon points="413.4,350 413.4,650 673.2,500" fill="{fg}"/></svg>')
     out = ""
-    for fid, name, icon in (("hc1", "who-we-are", who), ("hc2", "services", svc), ("hc3", "contact", con)):
-        out += frame(fid, f"02-highlight-covers/{name}.png", f'<div class="hc">{icon}</div>', "s", True)
+    for k, (name, icon) in enumerate((("who-we-are", who), ("services", svc), ("contact", con))):
+        out += frame(f"{uid}{k + 1}", f"{folder}/{name}.png", f'<div class="hc">{icon}</div>', "s", True, extra)
     return out
+
+
+def olive_set():
+    """White mark on olive: profile picture and the three highlight covers."""
+    return (profile("#fff", "07-olive-white/profile-picture.png", "op", "ol")
+            + covers("#fff", "07-olive-white/highlight-covers", "oc", "ol"))
 
 
 # ------------------------------------------------------------------ stories
@@ -410,6 +417,7 @@ ul,ol{{list-style:none}}
 .f{{position:relative;flex:none;width:1080px;height:1350px;overflow:hidden;background:var(--iv);color:var(--ink);font-family:PlexAr,sans-serif}}
 .f.st{{height:1920px}}.f.sq{{height:1080px}}
 .dk{{background:var(--g);color:#fff}}
+.dk.ol{{background:{OLIVE}}}
 .pt{{position:absolute;inset:0;width:100%;height:100%}}
 .phf{{filter:saturate(.6) contrast(1.06)}}
 .tint{{position:absolute;inset:0;background:var(--g);opacity:.16;mix-blend-mode:multiply}}
@@ -576,7 +584,7 @@ ul,ol{{list-style:none}}
 
 
 def render():
-    body = profile() + covers() + stories() + carousel1() + carousel2() + carousel3()
+    body = profile() + covers() + olive_set() + stories() + carousel1() + carousel2() + carousel3()
     visible = re.sub(r"<[^>]+>", " ", body + overview()) + "0123456789/@." + HANDLE
     html = (f'<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><style>{font_css(set(visible))}{CSS}</style></head>'
             f'<body>{body}</body></html>')
