@@ -12,7 +12,8 @@ Contents
 
 Facts used: the company's name and activity, that it is Iraqi, and its Instagram
 handle. Nothing else is assumed. Phone, WhatsApp and address are added to the
-contact story only when they are filled in CONTACT below.
+contact story only when they are filled in CONTACT below. The phone number and
+the address are given by the client and appear on every frame.
 
 Photographs: material and drawing close-ups from Unsplash (free licence), used as
 texture. None of them shows a person or a building presented as the company's work.
@@ -33,11 +34,19 @@ SRC = os.path.join(OUT, "_src")
 
 P = I.PAL["b"]
 HANDLE = "alrayarealestate.iq"
-CONTACT = {      # fill these in when known; empty lines are left out of the contact story
-    "phone": "",
+CONTACT = {      # given by the client; an empty line is left out
+    "phone": "07836637174",
     "whatsapp": "",
-    "address": "",
+    "address": "بغداد – الحارثية",
 }
+
+
+def phone_fmt(n):
+    """07836637174 → 0783 663 7174 (same digits, grouped to be read at a glance)."""
+    return f"{n[:4]} {n[4:7]} {n[7:]}" if len(n) == 11 else n
+
+
+PHONE = phone_fmt(CONTACT["phone"])
 
 LK = I.lockups()
 BLK = [pd(b, 1) for b in I.blocks()]
@@ -102,13 +111,25 @@ def tri(color, size=22, cls="tri"):
 # ------------------------------------------------------------------ frame parts
 def head(label, n=None, total=None):
     num = f'<span class="n" dir="ltr">{n:02d} / {total:02d}</span>' if n else ""
+    if n == 1:      # the first slide of a carousel also says there is more to see
+        num = f'<span class="nw"><span class="sw">اسحب للمزيد<i></i></span>{num}</span>'
     return f'<div class="hd"><span class="lb">{tri("currentColor", 20)}{label}</span>{num}</div>'
+
+
+def contact_line(dark):
+    sep = tri(P["ad"] if dark else P["a"], 14)
+    return f'<span class="ctl"><span>{CONTACT["address"]}</span>{sep}<span class="tel" dir="ltr">{PHONE}</span></span>'
+
+
+def contact_card():
+    """For the closing slides: address and phone, large, with the account under them."""
+    return (f'<div class="ccd"><p><em>العنوان</em><b>{CONTACT["address"]}</b></p>'
+            f'<p><em>للتواصل</em><b dir="ltr">{PHONE}</b></p><p class="hdl-s" dir="ltr">@{HANDLE}</p></div>')
 
 
 def foot(dark, swipe=False):
     c = P["ad"] if dark else P["p"]
-    left = '<span class="sw">اسحب للمزيد<i></i></span>' if swipe else f'<span class="hdl" dir="ltr">@{HANDLE}</span>'
-    return f'<div class="ft"><span class="mm">{mark(c)}<b>الراية</b></span>{left}</div>'
+    return f'<div class="ft"><span class="mm">{mark(c)}<b>الراية</b></span>{contact_line(dark)}</div>'
 
 
 def frame(fid, out, body, kind="p", dark=False, extra=""):
@@ -203,10 +224,10 @@ def stories():
     # 6 contact
     rows = [("انستغرام", f'<span dir="ltr">@{HANDLE}</span>'), ("الرسائل", "راسلنا على الخاص")]
     if CONTACT["phone"]:
-        rows.append(("الهاتف", f'<span dir="ltr">{CONTACT["phone"]}</span>'))
+        rows.insert(0, ("للتواصل", f'<span dir="ltr">{PHONE}</span>'))
     if CONTACT["whatsapp"]:
-        rows.append(("واتساب", f'<span dir="ltr">{CONTACT["whatsapp"]}</span>'))
-    rows.append(("الموقع", CONTACT["address"] or "العراق"))
+        rows.append(("واتساب", f'<span dir="ltr">{phone_fmt(CONTACT["whatsapp"])}</span>'))
+    rows.append(("العنوان", CONTACT["address"] or "العراق"))
     rr = "".join(f'<li><em>{a}</em><b>{b}</b></li>' for a, b in rows)
     S.append(frame("s6", "03-highlight-stories/06-contact.png", f'''
       {pattern("s6", P["ad"], .22, 2.4, .10)}
@@ -273,7 +294,7 @@ def carousel1():
       <div class="c-c a6">
         {lockup("stacked", "#fff", P["ad"], "a6l")}
         <p class="lead">تابعونا لمشاريعنا وأخبارنا.</p>
-        <p class="hdl-b" dir="ltr">@{HANDLE}</p>
+        {contact_card()}
       </div>''', "p", True))
     return "".join(C)
 
@@ -318,8 +339,8 @@ def carousel2():
       <div class="c-c b5">
         {mark(P["ad"], "b5m")}
         <h2 class="h1">عندك مشروع؟</h2>
-        <p class="lead">راسلنا على الخاص لنتحدث عنه.</p>
-        <p class="hdl-b" dir="ltr">@{HANDLE}</p>
+        <p class="lead">اتصل بنا أو راسلنا على الخاص لنتحدث عنه.</p>
+        {contact_card()}
       </div>''', "p", True))
     return "".join(C)
 
@@ -358,8 +379,8 @@ def carousel3():
       <div class="c-c c6">
         <h2 class="h1">نرافقك في<br>الخطوات الأربع</h2>
         <p class="lead">الاستشارة والتصميم والتنفيذ والإشراف، عند فريق واحد.</p>
+        {contact_card()}
         {lockup("horizontal", "#fff", P["ad"], "c6l")}
-        <p class="hdl-b" dir="ltr">@{HANDLE}</p>
       </div>''', "p", True))
     return "".join(C)
 
@@ -372,7 +393,7 @@ def overview():
     return frame("ov", "overview.png", f'''
       <div class="ov-h">
         <span class="ov-av"><img src="../01-profile-picture.png" alt=""></span>
-        <div class="ov-n"><b dir="ltr">{HANDLE}</b><strong>الراية</strong><span>مقاولات عامة واستشارات هندسية</span><span>العراق</span></div>
+        <div class="ov-n"><b dir="ltr">{HANDLE}</b><strong>الراية</strong><span>مقاولات عامة واستشارات هندسية</span><span>{CONTACT["address"]}</span><span dir="ltr" style="text-align:right">{PHONE}</span></div>
       </div>
       <div class="ov-hl">{hl}</div>
       <div class="ov-g">{grid}</div>
@@ -407,7 +428,16 @@ ul,ol{{list-style:none}}
 .mm{{display:flex;align-items:center;gap:14px}}
 .mm svg{{width:40px;height:46px}}
 .mm b{{font-family:RayaAr;font-size:44px;line-height:1;font-weight:700}}
-.hdl{{font-size:25px;font-weight:500;letter-spacing:.02em;opacity:.8}}
+.ctl{{display:flex;align-items:center;gap:16px;font-size:27px;font-weight:500}}
+.ctl .tel{{letter-spacing:.03em}}
+.ctl .tri{{transform:translateY(1px)}}
+.nw{{display:flex;align-items:center;gap:26px}}
+.hd .sw{{font-size:26px;font-weight:500}}
+.ccd{{display:grid;gap:0;width:100%;max-width:820px;border-top:2px solid rgba(255,255,255,.18);text-align:right}}
+.ccd p{{display:flex;justify-content:space-between;align-items:baseline;gap:30px;padding:22px 0;border-bottom:2px solid rgba(255,255,255,.18)}}
+.ccd em{{font-style:normal;font-size:28px;font-weight:500;color:var(--al)}}
+.ccd b{{font-size:40px;font-weight:500;color:#fff;letter-spacing:.02em}}
+.ccd .hdl-s{{justify-content:center;border-bottom:0;padding-top:20px;font-size:28px;color:var(--al)}}
 .sw{{display:flex;align-items:center;gap:16px;font-size:27px;font-weight:500;opacity:.9}}
 .sw i{{display:block;width:70px;height:2px;background:currentColor;opacity:.7}}
 
@@ -485,7 +515,8 @@ ul,ol{{list-style:none}}
 .cs b{{font-size:32px;font-weight:600}}
 .cs span{{font-family:RayaLa;font-size:24px;letter-spacing:.1em;opacity:.85}}
 .a6{{align-items:center;text-align:center;gap:36px}}
-.a6l{{width:440px;height:auto;margin-bottom:20px}}
+.a6l{{width:360px;height:auto;margin-bottom:6px}}
+.a6{{gap:26px}}
 .ph-full{{position:absolute;inset:0}}
 .ph-full img{{width:100%;height:100%;object-fit:cover}}
 .ph-full::after{{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.36),transparent 30%)}}
@@ -501,7 +532,7 @@ ul,ol{{list-style:none}}
 .b4{{gap:24px}}
 .b4 .h1{{font-size:104px}}
 .b5{{align-items:center;text-align:center;gap:30px}}
-.b5m{{width:260px;height:auto;margin-bottom:26px}}
+.b5m{{width:200px;height:auto;margin-bottom:10px}}
 .ph-side{{position:absolute;top:0;bottom:0;left:0;width:430px}}
 .ph-side img{{width:100%;height:100%;object-fit:cover}}
 .ph-side::after{{content:"";position:absolute;top:0;bottom:0;right:-1px;width:260px;background:var(--iv);clip-path:polygon(100% 0,100% 100%,0 100%,0 100%)}}
@@ -518,10 +549,11 @@ ul,ol{{list-style:none}}
 .prog i.done{{background:color-mix(in srgb,var(--g) 50%,var(--iv))}}
 .prog i.on{{background:var(--au);width:120px}}
 .c6{{gap:34px}}
-.c1f .ft .sw,.c1f .hd .n{{color:#fff;opacity:1;text-shadow:0 1px 8px rgba(0,0,0,.55)}}
+.c1f .ft .ctl{{background:var(--g);color:#fff;padding:12px 20px;margin-left:-20px;border-radius:3px}}
+.c1f .hd .n,.c1f .hd .sw{{color:#fff;opacity:1;text-shadow:0 1px 8px rgba(0,0,0,.55)}}
 .ph-side .tint+i{{display:none}}
 .c1f .ph-side::before{{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(rgba(0,0,0,.42),transparent 20%,transparent 76%,rgba(0,0,0,.5))}}
-.c6l{{width:420px;height:auto;margin-top:30px}}
+.c6l{{width:380px;height:auto;margin-top:26px}}
 
 /* overview */
 .ov{{height:1500px;background:#fff;padding:70px 60px;color:#111}}
