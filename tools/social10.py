@@ -33,7 +33,7 @@ OUT = os.path.join(ROOT, "preview", "instagram")
 SRC = os.path.join(OUT, "_src")
 
 P = I.PAL["b"]
-OLIVE = "#5A5F37"      # olive variant asked by the client: white mark on olive (white on it: 6.7:1)
+OLIVE = P["p"]         # white-mark variant on the brand green (#1D3A2F); white on it: 12.4:1
 HANDLE = "alrayarealestate.iq"
 CONTACT = {      # given by the client; an empty line is left out
     "phone": "07836637174",
@@ -167,9 +167,9 @@ def covers(fg=P["ad"], folder="02-highlight-covers", uid="hc", extra=""):
 
 
 def olive_set():
-    """White mark on olive: profile picture and the three highlight covers."""
-    return (profile("#fff", "07-olive-white/profile-picture.png", "op", "ol")
-            + covers("#fff", "07-olive-white/highlight-covers", "oc", "ol"))
+    """White mark on the brand green: profile picture and the three highlight covers."""
+    return (profile("#fff", "07-white-on-green/profile-picture.png", "op", "ol")
+            + covers("#fff", "07-white-on-green/highlight-covers", "oc", "ol"))
 
 
 # ------------------------------------------------------------------ stories
